@@ -1,23 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Job } from './jobs';
+import type { Job } from './jobs';
 
 // Marks this class as injectable so NestJS can auto-create it and pass it into controllers/services.
 @Injectable()
 export class JobsService {
-    private readonly jobs: Job[] = [
-        {
-            id: 1,
-            title: "Opening for fresher",
-            company: "Google",
-            description: "For 2028 batch only..."
-        },
-        {
-            id: 2,
-            title: "Opening for senior",
-            company: "Apple",
-            description: "Required experience of 5+ years"
-        }
-    ];
+    private readonly jobs: Job[] = [];
+
+    private nextId = 1
 
     findAll(company?: string): Job[] {
         if (company === undefined) {
@@ -32,6 +21,12 @@ export class JobsService {
         if (!job) {
             throw new NotFoundException("Job with the id is not found")
         }
+        return job
+    }
+
+    create({ title, company, description }: Omit<Job, 'id'>): Job {
+        const job = { id: this.nextId++, title, company, description }
+        this.jobs.push(job)
         return job
     }
 }

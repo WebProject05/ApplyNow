@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { JobsService } from './jobs.service';
 import type { Job } from './jobs';
 
@@ -20,5 +20,12 @@ export class JobsController {
     @Get(":id")
     findOne(@Param('id') id: string): Job {
         return this.jobService.findOne(Number(id))
+    }
+
+    @Post()
+    // We are ommiting the id so the user dont have to initialze the job's id
+    // job contains the body of the req with the required details
+    create(@Body() job: Omit<Job, 'id'>): Job {
+        return this.jobService.create(job)
     }
 }
