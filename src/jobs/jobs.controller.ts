@@ -1,6 +1,8 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
 import { JobsService } from './jobs.service';
 import type { Job } from './jobs';
+import { CreateJobDto } from './dto/create-job.dto';
+import { PositiveIdPipe } from './pipes/positive-id.pipe';
 
 // The below line will accept all the requests that start with url/jobs
 @Controller('jobs')
@@ -17,15 +19,16 @@ export class JobsController {
     }
 
     // This :id is a dynamic value
+    // ParseIntPipe is for parsing the id into the form of a string
     @Get(":id")
-    findOne(@Param('id') id: string): Job {
-        return this.jobService.findOne(Number(id))
+    findOne(@Param('id', ParseIntPipe, PositiveIdPipe) id: number): Job {
+        return this.jobService.findOne(id)
     }
 
     @Post()
     // We are ommiting the id so the user dont have to initialze the job's id
     // job contains the body of the req with the required details
-    create(@Body() job: Omit<Job, 'id'>): Job {
-        return this.jobService.create(job)
+    create(@Body() createJobDto: CreateJobDto): Job {
+        return this.jobService.create(createJobDto)
     }
 }

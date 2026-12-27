@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Job } from './jobs';
+import { CreateJobDto } from './dto/create-job.dto';
 
 // Marks this class as injectable so NestJS can auto-create it and pass it into controllers/services.
 @Injectable()
@@ -24,7 +25,7 @@ export class JobsService {
         return job
     }
 
-    create({ title, company, description }: Omit<Job, 'id'>): Job {
+    create({ title, company, description }: CreateJobDto): Job {
         const job = { id: this.nextId++, title, company, description }
         this.jobs.push(job)
         return job
